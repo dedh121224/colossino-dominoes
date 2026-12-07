@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Colossino: Dominoes — Mixed Reality Domino Sandbox for Meta Quest 3 / 3S</title>
+  <meta name="description" content="Colossino: Dominoes is a Mixed Reality physics domino sandbox for Meta Quest 3 and Quest 3S. Build from 5 cm tabletop lines to 2 m colossal chains right in your room." />
+  <meta property="og:title" content="Colossino: Dominoes — Mixed Reality Domino Sandbox" />
+  <meta property="og:description" content="Build, stack, and topple dominoes from 5 cm to 2 m in your real room on Meta Quest 3 &amp; 3S." />
+  <meta property="og:type" content="website" />
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --bg-elev: #121722;
+      --card: rgba(20, 26, 38, 0.78);
+      --card-border: rgba(234, 230, 217, 0.12);
+      --text: #eef1f6;
+      --muted: #9aa5b8;
+      --ivory: #eae6d9;
+      --accent: #f0b35a;
+      --accent-soft: rgba(240, 179, 90, 0.14);
+      --cyan: #67c6e3;
+      --radius: 16px;
+      --max-w: 1080px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background:
+        radial-gradient(900px 500px at 80% -10%, rgba(103, 198, 227, 0.12), transparent 60%),
+        radial-gradient(700px 450px at 10% 10%, rgba(240, 179, 90, 0.11), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 14, 20, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 68px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--ivory);
+      letter-spacing: 0.01em;
+    }
+
+    .brand:hover { text-decoration: none; }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #273247, #161c28);
+      border: 1px solid rgba(240, 179, 90, 0.45);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 0.92rem;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      transition: color 0.18s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--ivory);
+      text-decoration: none;
+    }
+
+    .lang-btn {
+      background: var(--card);
+      color: var(--ivory);
+      border: 1px solid var(--card-border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .lang-btn:hover {
+      border-color: var(--accent);
+      background: rgba(240, 179, 90, 0.12);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 72px 0 56px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--ivory);
+    }
+
+    .badge.accent {
+      border-color: rgba(240, 179, 90, 0.45);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    h1 {
+      font-size: clamp(2.1rem, 4.2vw, 3.3rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--ivory);
+      margin-bottom: 18px;
+    }
+
+    .hero-sub {
+      font-size: 1.08rem;
+      color: var(--muted);
+      max-width: 560px;
+      margin-bottom: 28px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: transform 0.15s ease, border-color 0.2s, background 0.2s;
+    }
+
+    .btn:hover {
+      text-decoration: none;
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #14171f;
+    }
+
+    .btn-primary:hover { background: #f6c274; }
+
+    .btn-secondary {
+      background: var(--card);
+      color: var(--ivory);
+      border: 1px solid var(--card-border);
+    }
+
+    .btn-secondary:hover { border-color: rgba(234, 230, 217, 0.35); }
+
+    .hero-visual {
+      background: linear-gradient(160deg, rgba(25, 33, 49, 0.9), rgba(14, 18, 28, 0.92));
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .hero-visual svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .visual-caption {
+      margin-top: 14px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* Stats Strip */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin: 12px 0 64px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--ivory);
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* Sections */
+    section {
+      padding: 56px 0;
+      border-top: 1px solid rgba(234, 230, 217, 0.07);
+    }
+
+    .section-head {
+      margin-bottom: 32px;
+    }
+
+    .section-kicker {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    h2 {
+      font-size: clamp(1.55rem, 2.8vw, 2.1rem);
+      color: var(--ivory);
+      margin-bottom: 10px;
+    }
+
+    .section-desc {
+      color: var(--muted);
+      max-width: 660px;
+    }
+
+    /* Feature Grid */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 24px;
+      transition: border-color 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: rgba(240, 179, 90, 0.35);
+    }
+
+    .card-tag {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--cyan);
+      background: rgba(103, 198, 227, 0.1);
+      border: 1px solid rgba(103, 198, 227, 0.25);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .card h3 {
+      font-size: 1.08rem;
+      color: var(--ivory);
+      margin-bottom: 10px;
+    }
+
+    .card p {
+      font-size: 0.93rem;
+      color: var(--muted);
+    }
+
+    /* Specs Table */
+    .specs-wrap {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 15px 22px;
+      border-bottom: 1px solid rgba(234, 230, 217, 0.08);
+      font-size: 0.94rem;
+    }
+
+    tr:last-child th, tr:last-child td { border-bottom: none; }
+
+    th {
+      width: 30%;
+      color: var(--ivory);
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    td { color: var(--muted); }
+
+    /* Support */
+    .support-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+    }
+
+    .contact-box {
+      background: linear-gradient(145deg, rgba(240, 179, 90, 0.1), rgba(20, 26, 38, 0.85));
+      border: 1px solid rgba(240, 179, 90, 0.3);
+      border-radius: var(--radius);
+      padding: 28px;
+    }
+
+    .contact-box h3 {
+      color: var(--ivory);
+      margin-bottom: 10px;
+    }
+
+    .contact-box p {
+      color: var(--muted);
+      font-size: 0.94rem;
+      margin-bottom: 18px;
+    }
+
+    .email-pill {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.95rem;
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: rgba(11, 14, 20, 0.75);
+      border: 1px solid var(--card-border);
+      color: var(--ivory);
+    }
+
+    .legal-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .legal-list li {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--card-border);
+      padding: 36px 0 48px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .disclaimer {
+      margin-top: 16px;
+      font-size: 0.8rem;
+      color: #748096;
+    }
+
+    /* Bilingual toggle helper */
+    [data-lang="zh"] { display: none; }
+    body.zh [data-lang="en"] { display: none; }
+    body.zh [data-lang="zh"] { display: initial; }
+    body.zh div[data-lang="zh"],
+    body.zh p[data-lang="zh"],
+    body.zh h1[data-lang="zh"],
+    body.zh h2[data-lang="zh"],
+    body.zh h3[data-lang="zh"],
+    body.zh li[data-lang="zh"] { display: block; }
+
+    @media (max-width: 900px) {
+      .hero-grid, .feature-grid, .support-grid { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 600px) {
+      .nav-links a.hide-sm { display: none; }
+      th, td { display: block; width: 100%; padding: 10px 16px; }
+      th { border-bottom: none; padding-bottom: 2px; }
+      td { padding-top: 2px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <rect x="4" y="3" width="7" height="18" rx="1.6" fill="#EAE6D9" transform="rotate(-14 7.5 12)"/>
+            <rect x="13" y="4" width="7" height="17" rx="1.6" fill="#F0B35A" transform="rotate(10 16.5 12.5)"/>
+          </svg>
+        </span>
+        <span>Colossino: Dominoes</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#features" class="hide-sm">
+          <span data-lang="en">Features</span>
+          <span data-lang="zh">核心特色</span>
+        </a>
+        <a href="#specs" class="hide-sm">
+          <span data-lang="en">Specs</span>
+          <span data-lang="zh">規格資訊</span>
+        </a>
+        <a href="#support" class="hide-sm">
+          <span data-lang="en">Support</span>
+          <span data-lang="zh">技術支援</span>
+        </a>
+        <a href="https://dedh121224.github.io/colossino-dominoes-legal/" target="_blank" rel="noopener noreferrer">
+          <span data-lang="en">Privacy Policy</span>
+          <span data-lang="zh">隱私權政策</span>
+        </a>
+        <button id="langToggle" class="lang-btn" type="button" aria-label="Switch language">繁體中文</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="container">
+      <!-- Hero -->
+      <section class="hero" style="border-top:none;">
+        <div class="hero-grid">
+          <div>
+            <div class="badges">
+              <span class="badge accent">Meta Quest 3 / 3S</span>
+              <span class="badge">
+                <span data-lang="en">Mixed Reality Sandbox</span>
+                <span data-lang="zh">混合實境物理沙盒</span>
+              </span>
+              <span class="badge">Early Access</span>
+            </div>
+
+            <h1>Colossino: Dominoes</h1>
+
+            <p class="hero-sub" data-lang="en">
+              Turn your real room into a tactile domino playground. Place, stack, and topple dominoes ranging from 5 cm tabletop pieces to 2-meter colossal monoliths—complete with realistic physics, custom platforms, blueprints, and musical chain reactions.
+            </p>
+            <p class="hero-sub" data-lang="zh">
+              把你的真實房間變成骨牌創作遊樂場。從 5 公分桌面精緻骨牌到 2 公尺巨像骨牌，結合真實物理重量、立體堆疊、可拉伸幾何平台、本地藍圖與樂譜連鎖音效，戴上頭顯即刻開玩。
+            </p>
+
+            <div class="cta-row">
+              <a href="#features" class="btn btn-primary">
+                <span data-lang="en">Explore Features</span>
+                <span data-lang="zh">探索功能特色</span>
+              </a>
+              <a href="#support" class="btn btn-secondary">
+                <span data-lang="en">Contact &amp; Support</span>
+                <span data-lang="zh">聯絡與支援</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="hero-visual" aria-label="Cascading dominoes illustration">
+            <svg viewBox="0 0 420 280" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="svgTitle">
+              <title id="svgTitle">Colossino: Dominoes Mixed Reality Scale Cascade</title>
+              <!-- MR Floor Grid -->
+              <path d="M24 236 L396 236" stroke="rgba(103,198,227,0.35)" stroke-width="1.5" stroke-dasharray="5 5"/>
+              <ellipse cx="215" cy="236" rx="175" ry="18" fill="rgba(103,198,227,0.08)"/>
+              <!-- Smallest domino (5cm scale) -->
+              <g transform="translate(60, 182) rotate(-26 10 26)">
+                <rect x="0" y="0" width="20" height="52" rx="3" fill="#67C6E3" fill-opacity="0.9" stroke="#EAE6D9" stroke-opacity="0.35"/>
+                <line x1="4" y1="26" x2="16" y2="26" stroke="#0B0E14" stroke-opacity="0.35" stroke-width="1.5"/>
+              </g>
+              <!-- Medium domino -->
+              <g transform="translate(116, 152) rotate(-18 14 42)">
+                <rect x="0" y="0" width="28" height="82" rx="4" fill="#EAE6D9" stroke="#FFFFFF" stroke-opacity="0.4"/>
+                <line x1="5" y1="41" x2="23" y2="41" stroke="#1E222A" stroke-opacity="0.25" stroke-width="2"/>
+              </g>
+              <!-- Large Wood/Amber domino -->
+              <g transform="translate(188, 114) rotate(-9 19 60)">
+                <rect x="0" y="0" width="38" height="120" rx="5" fill="#F0B35A" stroke="#FFF2D6" stroke-opacity="0.5"/>
+                <line x1="7" y1="60" x2="31" y2="60" stroke="#1E222A" stroke-opacity="0.28" stroke-width="2.2"/>
+              </g>
+              <!-- Colossal 2m Stone Monolith -->
+              <g transform="translate(278, 52) rotate(3 28 92)">
+                <rect x="0" y="0" width="56" height="182" rx="7" fill="url(#stoneGrad)" stroke="rgba(234,230,217,0.45)" stroke-width="1.5"/>
+                <line x1="10" y1="91" x2="46" y2="91" stroke="rgba(234,230,217,0.22)" stroke-width="2.5"/>
+                <circle cx="28" cy="48" r="5" fill="#F0B35A" fill-opacity="0.85"/>
+                <circle cx="28" cy="134" r="5" fill="#67C6E3" fill-opacity="0.85"/>
+              </g>
+              <!-- Motion Arcs -->
+              <path d="M96 164 Q112 146 128 146" stroke="#F0B35A" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+              <path d="M164 128 Q186 106 208 106" stroke="#F0B35A" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+              <path d="M244 88 Q272 60 298 60" stroke="#67C6E3" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+              <defs>
+                <linearGradient id="stoneGrad" x1="0" y1="0" x2="56" y2="182" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#3B4559"/>
+                  <stop offset="1" stop-color="#1E2430"/>
+                </linearGradient>
+              </defs>
+            </svg>
+            <p class="visual-caption" data-lang="en">Real-meter scaling from 0.05 m Mini to 2.00 m Colossal with true gravity &amp; material density.</p>
+            <p class="visual-caption" data-lang="zh">真實公尺比例：從 0.05 m 迷你款到 2.00 m 巨像款，呈現真實重力與材質重量感。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stats -->
+      <div class="stats" aria-label="Key highlights">
+        <div class="stat-card">
+          <div class="stat-val">5 cm – 2 m</div>
+          <div class="stat-label">
+            <span data-lang="en">7 Real-World Scale Tiers</span>
+            <span data-lang="zh">7 級真實公尺尺度</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">15</div>
+          <div class="stat-label">
+            <span data-lang="en">Base &amp; Realistic PBR Materials</span>
+            <span data-lang="zh">基礎與寫實 PBR 材質</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">8</div>
+          <div class="stat-label">
+            <span data-lang="en">Built-in UI Languages</span>
+            <span data-lang="zh">內建介面語系</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">100%</div>
+          <div class="stat-label">
+            <span data-lang="en">Offline &amp; On-Device Privacy</span>
+            <span data-lang="zh">離線運作・本機隱私</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Features -->
+      <section id="features">
+        <div class="section-head">
+          <div class="section-kicker">
+            <span data-lang="en">Core Experience</span>
+            <span data-lang="zh">核心體驗</span>
+          </div>
+          <h2 data-lang="en">Built for Seamless Mixed Reality Creation</h2>
+          <h2 data-lang="zh">為直覺混合實境創作而生</h2>
+          <p class="section-desc" data-lang="en">
+            Designed around fast placement, high fault tolerance, and physical realism—whether you are arranging a delicate tabletop run or towering structures across your living room.
+          </p>
+          <p class="section-desc" data-lang="zh">
+            圍繞低門檻上手與高容錯體驗設計，無論是在書桌上排精緻小骨牌，或是在客廳搭建跨高度連鎖機關，皆可流暢完成。
+          </p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="card">
+            <span class="card-tag">MRUK + Depth</span>
+            <h3 data-lang="en">Room-Aware MR &amp; Per-Room Saves</h3>
+            <h3 data-lang="zh">空間感知與房間獨立存檔</h3>
+            <p data-lang="en">
+              Uses Meta Quest room scans and real-time Depth occlusion so dominoes naturally rest on floors and tables and hide behind real furniture. Each scanned room automatically keeps its own saved layout and floor calibration.
+            </p>
+            <p data-lang="zh">
+              結合 Meta Quest 房間掃描與即時深度遮擋，讓骨牌自然立於真實地板與桌面並受實體家具遮擋；不同掃描房間自動獨立記憶佈局與地面高度校準。
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="card-tag">Physics</span>
+            <h3 data-lang="en">7 Scales &amp; 15 PBR Materials</h3>
+            <h3 data-lang="zh">7 級尺度與 15 款寫實材質</h3>
+            <p data-lang="en">
+              Mix Mini (0.05 m) through Colossal (2.00 m) pieces with true volume-by-density mass. Customize across 6 base materials and 9 realistic woods and stones (Walnut, Birch, Oak, Cherry, Marble, Granite, Volcanic Rock, Sandstone, Slate).
+            </p>
+            <p data-lang="zh">
+              自由混搭 0.05 m 至 2.00 m 共 7 級尺度並依體積與密度真實計算質量；提供 6 款基礎材質與 9 款無磚縫寫實木石材質、8 純色、漸層畫線與色盲圖樣輔助。
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="card-tag">Controls</span>
+            <h3 data-lang="en">Line Drawing, 3D Stacking &amp; 6DoF Grab</h3>
+            <h3 data-lang="zh">畫線排陣、立體堆疊與近距手抓</h3>
+            <p data-lang="en">
+              Symmetrical left/right Touch Controller controls let you draw smooth curves, stack on top, insert underneath existing columns, or grab pieces directly within arm's reach—all backed by full Undo/Redo and one-click reset.
+            </p>
+            <p data-lang="zh">
+              左右手完全對稱操控：支援單點精調、曲線畫線、三區間上疊與下插抬升、近距 6DoF 直接抓取，全程支援完整復原／重作與倒塌後一鍵精準復位。
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="card-tag">Platforms</span>
+            <h3 data-lang="en">Stretchable Platforms &amp; VoidPlane</h3>
+            <h3 data-lang="zh">可拉伸幾何平台與穿透平面</h3>
+            <p data-lang="en">
+              Shape static Box, Ramp, Tetrahedron, and VoidPlane primitives to bridge heights, sculpt custom slopes, or create clean pass-through portals on floors and walls—including transparent modes for pure floating cascades.
+            </p>
+            <p data-lang="zh">
+              提供方塊、斜坡、四面體與特殊穿透平面（VoidPlane），支援六向拉伸與單邊楔形斜坡塑形，亦可設為透明或貼牆開孔，打造懸空與穿牆連鎖效果。
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="card-tag">Blueprints &amp; Audio</span>
+            <h3 data-lang="en">Local Blueprints &amp; Musical Melodies</h3>
+            <h3 data-lang="zh">本地藍圖系統與樂譜音效</h3>
+            <p data-lang="en">
+              Package favorite sections into named local blueprints and stamp them with proportional scaling. Bind built-in tunes or 32-step custom melodies with smart rhythm spacing, material impact sounds, slow-motion topple (0.25x–1.0x), and replay.
+            </p>
+            <p data-lang="zh">
+              可框選或封裝場景為命名藍圖並等比例縮放呼叫；支援內建樂譜與 32 步自訂旋律自動帶入、智能間隔補橋、材質撞擊與趣味音效、慢動作倒塌（0.25x–1.0x）與重播。
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="card-tag">Comfort &amp; Safety</span>
+            <h3 data-lang="en">Play-Mode Comfort &amp; MR Safety</h3>
+            <h3 data-lang="zh">舒適度與 MR 安全邊界</h3>
+            <p data-lang="en">
+              Includes proximity fade for giant pieces, a configurable play-mode body shield, throwable trigger balls, one-click passthrough transparency toggle, reduced-effects mode, and stationary-friendly ray controls.
+            </p>
+            <p data-lang="zh">
+              內建巨型骨牌近接淡化、可調式遊玩防護罩、拋射觸發球、一鍵切換虛擬透明顯示、減少特效選項與全功能原地射線操控，兼顧沉浸感與真實空間安全。
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Specs -->
+      <section id="specs">
+        <div class="section-head">
+          <div class="section-kicker">
+            <span data-lang="en">Specifications</span>
+            <span data-lang="zh">系統與規格</span>
+          </div>
+          <h2 data-lang="en">Platform &amp; Compatibility</h2>
+          <h2 data-lang="zh">平台相容性與規格一覽</h2>
+        </div>
+
+        <div class="specs-wrap">
+          <table>
+            <tbody>
+              <tr>
+                <th>
+                  <span data-lang="en">Supported Headsets</span>
+                  <span data-lang="zh">支援頭顯裝置</span>
+                </th>
+                <td>Meta Quest 3 &amp; Meta Quest 3S (Standalone)</td>
+              </tr>
+              <tr>
+                <th>
+                  <span data-lang="en">Supported Input</span>
+                  <span data-lang="zh">支援輸入方式</span>
+                </th>
+                <td>
+                  <span data-lang="en">Meta Quest Touch Plus Controllers (Symmetrical Left / Right)</span>
+                  <span data-lang="zh">Meta Quest Touch Plus 控制器（左右手完全對稱操控）</span>
+                </td>
+              </tr>
+              <tr>
+                <th>
+                  <span data-lang="en">Player &amp; Play Modes</span>
+                  <span data-lang="zh">遊玩人數與空間模式</span>
+                </th>
+                <td>
+                  <span data-lang="en">Single Player · Stationary or Roomscale (Standing / Moving)</span>
+                  <span data-lang="zh">單人遊玩・原地站姿或房間尺度走動皆可完整操作</span>
+                </td>
+              </tr>
+              <tr>
+                <th>
+                  <span data-lang="en">Comfort Level</span>
+                  <span data-lang="zh">舒適度等級</span>
+                </th>
+                <td>
+                  <span data-lang="en">Comfortable (Full Mixed Reality Passthrough, no artificial locomotion)</span>
+                  <span data-lang="zh">舒適（全混合實境透視、無人工搖桿移動）</span>
+                </td>
+              </tr>
+              <tr>
+                <th>
+                  <span data-lang="en">Internet Connection</span>
+                  <span data-lang="zh">網路需求</span>
+                </th>
+                <td>
+                  <span data-lang="en">Not Required (100% offline gameplay and local storage)</span>
+                  <span data-lang="zh">不需連線（全離線運作、作品與設定儲存於本機）</span>
+                </td>
+              </tr>
+              <tr>
+                <th>
+                  <span data-lang="en">Supported Languages (8)</span>
+                  <span data-lang="zh">支援介面語言（8 語系）</span>
+                </th>
+                <td>English, 繁體中文, 简体中文, 日本語, 한국어, Deutsch, Français, Español</td>
+              </tr>
+              <tr>
+                <th>
+                  <span data-lang="en">Release Stage</span>
+                  <span data-lang="zh">發佈階段</span>
+                </th>
+                <td>Early Access</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Support -->
+      <section id="support">
+        <div class="section-head">
+          <div class="section-kicker">
+            <span data-lang="en">Support &amp; Legal</span>
+            <span data-lang="zh">支援與法務</span>
+          </div>
+          <h2 data-lang="en">Need Help or Have Feedback?</h2>
+          <h2 data-lang="zh">需要協助或想回報建議？</h2>
+        </div>
+
+        <div class="support-grid">
+          <div class="contact-box">
+            <h3 data-lang="en">Developer Contact</h3>
+            <h3 data-lang="zh">開發者聯絡信箱</h3>
+            <p data-lang="en">
+              For bug reports, feature suggestions, Early Access feedback, or privacy and data deletion inquiries, please reach out by email. We aim to respond promptly (within 30 days for formal privacy requests).
+            </p>
+            <p data-lang="zh">
+              如有 Bug 回報、功能建議、Early Access 體驗回饋，或隱私與資料刪除相關詢問，歡迎來信聯絡。我們將盡速回覆（正式隱私與資料刪除請求保證於 30 天內回覆）。
+            </p>
+            <a class="email-pill" href="mailto:dedh121224@gmail.com">dedh121224@gmail.com</a>
+          </div>
+
+          <div class="card">
+            <h3 data-lang="en">Privacy &amp; Data Handling</h3>
+            <h3 data-lang="zh">隱私權與資料保護</h3>
+            <ul class="legal-list">
+              <li data-lang="en">• Spatial, scene, and depth data are processed strictly on-device.</li>
+              <li data-lang="zh">• 房間掃描、空間錨點與深度資料僅於頭顯本機處理，不外傳至開發者伺服器。</li>
+              <li data-lang="en">• No third-party ad SDKs, no analytics trackers, no camera recording.</li>
+              <li data-lang="zh">• 不含第三方廣告或追蹤 SDK，亦不錄製相機原始影像或麥克風音訊。</li>
+              <li>
+                <a href="https://dedh121224.github.io/colossino-dominoes-legal/" target="_blank" rel="noopener noreferrer">
+                  <span data-lang="en">Read the full Privacy Policy →</span>
+                  <span data-lang="zh">閱讀完整隱私權政策 →</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-inner">
+        <div>© 2026 <strong>deh.1224</strong> (Team: deh1224) · Colossino: Dominoes</div>
+        <div class="footer-links">
+          <a href="#features">
+            <span data-lang="en">Features</span>
+            <span data-lang="zh">核心特色</span>
+          </a>
+          <a href="#specs">
+            <span data-lang="en">Specs</span>
+            <span data-lang="zh">規格資訊</span>
+          </a>
+          <a href="https://dedh121224.github.io/colossino-dominoes-legal/" target="_blank" rel="noopener noreferrer">
+            <span data-lang="en">Privacy Policy</span>
+            <span data-lang="zh">隱私權政策</span>
+          </a>
+          <a href="mailto:dedh121224@gmail.com">dedh121224@gmail.com</a>
+        </div>
+      </div>
+      <p class="disclaimer">
+        Meta Quest is a trademark of Meta Platforms, Inc. Colossino: Dominoes is an independent Mixed Reality application developed by deh.1224.
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const btn = document.getElementById("langToggle");
+      function setLang(isZh) {
+        document.body.classList.toggle("zh", isZh);
+        document.documentElement.lang = isZh ? "zh-Hant" : "en";
+        btn.textContent = isZh ? "English" : "繁體中文";
+      }
+      btn.addEventListener("click", function () {
+        setLang(!document.body.classList.contains("zh"));
+      });
+    })();
+  </script>
+</body>
+</html>
